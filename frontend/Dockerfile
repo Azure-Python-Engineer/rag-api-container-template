@@ -1,21 +1,11 @@
-FROM node:20-bullseye AS frontend-base
+FROM node:20-bullseye
 
 WORKDIR /app
 
-# Expo CLI
-RUN npm install -g expo-cli
+COPY package*.json ./
+RUN npm ci --omit=dev
 
-COPY app/ /app/
+COPY app/ .
 
-# ===== jest =====
-FROM frontend-base AS frontend-test
-
-WORKDIR /app
-
-ENV CI=true npm_config_audit=false npm_config_fund=false npm_config_progress=false HUSKY=0
-
-COPY app/package.json app/package-lock.json ./
-COPY app/ /app/
-RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund
-
-CMD ["npm", "test", "--silent"]
+RUN npm run build
+CMD ["npm", "start"]
